@@ -1,9 +1,263 @@
-<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gurafu — Ontology Designer</title></head><body>
-<header class="header"><div><div class="eyebrow">DATA MODELING / WORKSPACE</div><h1>Gurafu</h1><p id="schema">Import a mapping to begin</p></div><div class="header-actions"><label class="button primary" for="file">Import YAMLs</label><input type="file" id="file" accept=".yaml,.yml,.txt" multiple hidden><label class="button" for="appendFile" id="appendLabel" hidden>Add YAMLs</label><input type="file" id="appendFile" accept=".yaml,.yml,.txt" multiple hidden><button id="yamlExport" disabled>Export Super YAML</button><button id="export" disabled>Export JSON</button><button id="svgExport" disabled>Export SVG</button></div></header>
-<div class="notice" id="notice" role="status" hidden></div>
-<section class="metrics" id="metrics"><div><span>Tables</span><strong>—</strong></div><div><span>Entity types</span><strong>—</strong></div><div><span>Relationships</span><strong>—</strong></div><div><span>Undefined entities</span><strong>—</strong></div></section>
-<main><aside class="browser"><div class="panel-head"><h2>Model explorer</h2><span id="count" class="muted"></span></div><input id="search" type="search" placeholder="Search entities or relationships" aria-label="Search model"><div class="tabs"><button id="entitiesTab" aria-pressed="true">Entities</button><button id="edgesTab" aria-pressed="false">Relationships</button></div><div id="items" class="items"><p class="muted">No mapping loaded.</p></div></aside>
-<section class="workspace"><div class="toolbar"><div class="tool-group"><label>Mapping <select id="sink" disabled></select></label><label>Layout <select id="mode"><option value="ENTERPRISE" selected>Enterprise · Network</option><option value="LIVE">Classic · Live force</option><option value="RIGHT">Flowchart · Left to right</option><option value="DOWN">Flowchart · Top to bottom</option></select></label><label title="Adjust distance between entities">Spacing <input id="spacing" type="range" min="40" max="220" step="10" value="110" aria-label="Node spacing"><output id="spacingValue" for="spacing">110</output></label></div><div class="tool-group"><label>Labels <select id="labels"><option value="auto" selected>Smart</option><option value="all">All</option><option value="focus">On selection</option><option value="none">Hidden</option></select></label><button id="relayout" disabled>Auto layout</button><button id="fit" disabled>Fit view</button></div></div>
-<div class="canvas" id="canvas" data-tool="move"><svg id="graph" aria-label="Ontology diagram"></svg><div class="navigation-tools" role="group" aria-label="Canvas interaction"><button id="moveTool" aria-pressed="true" title="Drag individual nodes (V)">Move nodes</button><button id="panTool" aria-pressed="false" title="Drag anywhere to pan (H); hold Space temporarily">Pan canvas</button><button id="liveView" class="view-toggle" aria-pressed="false" title="Toggle interactive force-directed card layout">Live force view</button></div><div id="empty" class="empty"><div class="empty-title">Your data model, visualized.</div><p>Import one or more YAML files containing vertex and edge mappings. No database connection is required.</p><label class="button primary" for="file">Choose YAML files</label><button id="example">Try sample mapping</button></div><div class="canvas-footer"><span>Drag nodes to move · Drag background or hold Space to pan · Scroll to zoom</span><div><button id="minus" aria-label="Zoom out">−</button><span id="zoomValue">100%</span><button id="plus" aria-label="Zoom in">+</button></div></div></div></section>
-<aside class="inspector"><div class="panel-head"><h2>Inspector</h2><button id="clear" hidden>Clear</button></div><div id="details"><p class="muted">Select an entity or relationship to view its mapping.</p></div></aside></main>
-<footer>Schema visualization · Browser-local processing <span id="status">Ready</span></footer><script type="module" src="/src/main.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Gurafu — Ontology Designer</title>
+    </head>
+    <body>
+        <header class="header">
+            <div>
+                <div class="eyebrow">DATA MODELING / WORKSPACE</div>
+                <h1>Gurafu</h1>
+                <p id="schema">Create an entity or import a mapping</p>
+            </div>
+            <nav class="tabs workspace-modes" aria-label="Workspace mode">
+                <button id="explore-mode" aria-pressed="true">Explore</button
+                ><button id="design-mode" aria-pressed="false">Design</button>
+            </nav>
+            <div class="header-actions" id="workspace-actions">
+                <button class="primary" id="import-yaml" type="button">Import YAMLs</button
+                ><input type="file" id="file" accept=".yaml,.yml,.txt" multiple hidden /><button
+                    id="appendLabel"
+                    type="button"
+                    hidden
+                >
+                    Add YAMLs</button
+                ><input
+                    type="file"
+                    id="appendFile"
+                    accept=".yaml,.yml,.txt"
+                    multiple
+                    hidden
+                /><button id="yamlExport" disabled>Export Super YAML</button
+                ><button id="export" disabled>Export JSON</button
+                ><button id="svgExport" disabled>Export SVG</button>
+            </div>
+        </header>
+        <div class="notice" id="notice" role="status" hidden></div>
+        <section class="metrics" id="metrics">
+            <div><span>Tables</span><strong>—</strong></div>
+            <div><span>Entity types</span><strong>—</strong></div>
+            <div><span>Relationships</span><strong>—</strong></div>
+            <div><span>Undefined entities</span><strong>—</strong></div>
+        </section>
+        <main id="workspace">
+            <aside class="browser">
+                <div class="panel-head">
+                    <h2>Model explorer</h2>
+                    <span id="count" class="muted"></span>
+                </div>
+                <input
+                    id="search"
+                    type="search"
+                    placeholder="Search entities or relationships"
+                    aria-label="Search model"
+                />
+                <div class="tabs">
+                    <button id="entitiesTab" aria-pressed="true">Entities</button
+                    ><button id="edgesTab" aria-pressed="false">Relationships</button>
+                </div>
+                <div id="items" class="items"><p class="muted">No mapping loaded.</p></div>
+            </aside>
+            <section class="workspace">
+                <div class="toolbar">
+                    <div class="tool-group">
+                        <label
+                            >Mapping
+                            <select id="sink" disabled></select></label
+                        ><label
+                            >Layout
+                            <select id="mode">
+                                <option value="ENTERPRISE" selected>Enterprise · Network</option>
+                                <option value="LIVE">Classic · Live force</option>
+                                <option value="RIGHT">Flowchart · Left to right</option>
+                                <option value="DOWN">Flowchart · Top to bottom</option>
+                            </select></label
+                        ><label title="Adjust distance between entities"
+                            >Spacing
+                            <input
+                                id="spacing"
+                                type="range"
+                                min="40"
+                                max="220"
+                                step="10"
+                                value="110"
+                                aria-label="Node spacing"
+                            /><output id="spacingValue" for="spacing">110</output></label
+                        >
+                    </div>
+                    <div class="tool-group">
+                        <label
+                            >Labels
+                            <select id="labels">
+                                <option value="auto" selected>Smart</option>
+                                <option value="all">All</option>
+                                <option value="focus">On selection</option>
+                                <option value="none">Hidden</option>
+                            </select></label
+                        ><button id="relayout" disabled>Auto layout</button
+                        ><button id="fit" disabled>Fit view</button>
+                    </div>
+                </div>
+                <div class="design-toolbar">
+                    <button id="yaml-toggle" aria-controls="yaml-panel" aria-expanded="false">
+                        YAML
+                    </button>
+                    <div class="design-actions" id="design-tools" inert aria-hidden="true">
+                        <button id="create-entity" type="button">+ Create entity</button>
+                        <button
+                            id="undo"
+                            type="button"
+                            aria-keyshortcuts="Control+Z Meta+Z"
+                            disabled
+                        >
+                            Undo
+                        </button>
+                        <button
+                            id="redo"
+                            type="button"
+                            aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z"
+                            disabled
+                        >
+                            Redo
+                        </button>
+                        <button
+                            id="validation-toggle"
+                            type="button"
+                            aria-controls="validation-panel"
+                            aria-expanded="false"
+                        >
+                            Validation
+                        </button>
+                        <button
+                            id="workspace-options"
+                            type="button"
+                            aria-controls="draft-panel"
+                            aria-expanded="false"
+                        >
+                            Draft
+                        </button>
+                        <span id="dirty" class="muted" role="status"></span>
+                    </div>
+                </div>
+                <div id="validation-panel" class="workspace-drawer" hidden></div>
+                <div id="draft-panel" class="workspace-drawer" hidden>
+                    <label
+                        ><input type="checkbox" id="persist-draft" /> Save draft in this
+                        browser</label
+                    >
+                    <p class="muted">
+                        One recovery copy, including source YAML, stays in this browser until you
+                        delete it.
+                    </p>
+                    <div class="design-actions">
+                        <button id="restore-draft" type="button">Restore saved draft</button>
+                        <button id="forget-draft" type="button">Delete saved draft</button>
+                        <button id="reset-graph" type="button">Reset graph</button>
+                    </div>
+                    <p id="draft-status" class="muted" role="status"></p>
+                </div>
+                <div
+                    class="canvas"
+                    id="canvas"
+                    data-tool="move"
+                    tabindex="0"
+                    aria-label="Graph canvas"
+                >
+                    <svg id="graph" aria-label="Ontology diagram"></svg>
+                    <div class="navigation-tools" role="group" aria-label="Canvas interaction">
+                        <button id="moveTool" aria-pressed="true" title="Drag individual nodes (V)">
+                            Move nodes</button
+                        ><button
+                            id="panTool"
+                            aria-pressed="false"
+                            title="Drag anywhere to pan (H); hold Space temporarily"
+                        >
+                            Pan canvas</button
+                        ><button
+                            id="liveView"
+                            class="view-toggle"
+                            aria-pressed="false"
+                            title="Toggle interactive force-directed card layout"
+                        >
+                            Live force view
+                        </button>
+                    </div>
+                    <div id="empty" class="empty">
+                        <div class="empty-title">Start your graph</div>
+                        <p>Create an entity or open an existing YAML mapping.</p>
+                        <button class="primary" id="create-first" type="button">
+                            + Create entity
+                        </button>
+                        <button id="empty-import" type="button">Import YAML</button>
+                        <button id="example" type="button">Try sample mapping</button>
+                    </div>
+                    <div
+                        id="canvas-actions"
+                        class="canvas-actions"
+                        role="group"
+                        aria-label="Selection actions"
+                        hidden
+                    ></div>
+                    <div id="canvas-editor" class="canvas-editor" hidden></div>
+                    <p id="canvas-feedback" class="canvas-feedback" role="status" hidden></p>
+                    <div class="canvas-footer">
+                        <span
+                            >Drag nodes to move · Drag background or hold Space to pan · Scroll to
+                            zoom</span
+                        >
+                        <div>
+                            <button id="minus" aria-label="Zoom out">−</button
+                            ><span id="zoomValue">100%</span
+                            ><button id="plus" aria-label="Zoom in">+</button>
+                        </div>
+                    </div>
+                </div>
+                <section id="yaml-panel" class="yaml-panel" aria-label="YAML preview" hidden>
+                    <div class="design-actions">
+                        <label
+                            >Document
+                            <select id="yaml-source"></select
+                        ></label>
+                        <button id="yaml-copy" type="button" disabled>Copy YAML</button>
+                        <button id="yaml-download" type="button" disabled>Export YAML</button>
+                        <button id="yaml-edit" type="button" hidden>Edit source</button>
+                        <button id="yaml-compare" type="button" aria-pressed="false">
+                            Compare original
+                        </button>
+                    </div>
+                    <p id="yaml-status" class="muted" role="status"></p>
+                    <div id="yaml-content" class="yaml-content">
+                        <pre id="yaml-original" aria-label="Original mapping" hidden></pre>
+                        <pre id="yaml-preview" aria-label="Generated YAML" tabindex="0"></pre>
+                    </div>
+                    <div id="yaml-edit-panel" hidden>
+                        <label for="yaml-input">YAML source</label>
+                        <textarea id="yaml-input" spellcheck="false"></textarea>
+                        <button id="yaml-apply" type="button">Validate and apply</button>
+                        <button id="yaml-cancel" type="button">Cancel</button>
+                    </div>
+                </section>
+            </section>
+            <aside class="inspector">
+                <div class="panel-head">
+                    <h2>Inspector</h2>
+                    <button id="clear" hidden>Clear</button>
+                </div>
+                <div id="details">
+                    <p class="muted">Select an entity or relationship to view its mapping.</p>
+                </div>
+            </aside>
+        </main>
+        <dialog id="design-dialog" aria-labelledby="design-dialog-title">
+            <h2 id="design-dialog-title"></h2>
+            <div id="design-dialog-content"></div>
+            <div id="design-dialog-actions" class="design-actions"></div>
+        </dialog>
+        <footer>
+            Schema visualization · Browser-local processing <span id="status">Ready</span>
+        </footer>
+        <script type="module" src="/src/main.js"></script>
+    </body>
+</html>
